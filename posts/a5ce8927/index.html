@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>阿里云服务器宝塔面板配置指南 | Hexo</title><meta name="author" content="ZhangRongqing"><meta name="copyright" content="ZhangRongqing"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="在阿里云 Linux 服务器上安装宝塔面板，配置安全组和登录保护，并用 Nginx 部署一个支持 HTTPS 的静态网站。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="阿里云服务器宝塔面板配置指南">
+<meta property="og:url" content="https://zrongqing.github.io/posts/a5ce8927/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="在阿里云 Linux 服务器上安装宝塔面板，配置安全组和登录保护，并用 Nginx 部署一个支持 HTTPS 的静态网站。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zrongqing.github.io/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-09T23:19:37.000Z">
+<meta property="article:modified_time" content="2026-12-09T23:19:37.000Z">
+<meta property="article:author" content="ZhangRongqing">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Nginx">
+<meta property="article:tag" content="宝塔面板">
+<meta property="article:tag" content="阿里云">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zrongqing.github.io/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "阿里云服务器宝塔面板配置指南",
+  "url": "https://zrongqing.github.io/posts/a5ce8927/",
+  "image": "https://zrongqing.github.io/img/butterfly-icon.png",
+  "datePublished": "2026-12-09T23:19:37.000Z",
+  "dateModified": "2026-12-09T23:19:37.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ZhangRongqing",
+      "url": "https://zrongqing.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://zrongqing.github.io/posts/a5ce8927/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":1,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '阿里云服务器宝塔面板配置指南',
+  isHighlightShrink: true,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">16</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-compass"></i><span> 页面</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 图库</span></a></li><li><a class="site-page child" href="/talking/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></li><li><a class="site-page child" href="/link/"><i class="fa-fw fas fa-thumbs-up"></i><span> 示例</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book"></i><span> 文档</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/posts/21cfbf15/"><span> 🚀 快速开始</span></a></li><li><a class="site-page child" href="/posts/dc584b87/"><span> 📑 主题页面</span></a></li><li><a class="site-page child" href="/posts/4aa8abbe/"><span> 🛠 主題配置</span></a></li><li><a class="site-page child" href="/posts/ceeb73f/"><span> ⚔️ 标签外挂</span></a></li><li><a class="site-page child" href="/posts/98d20436/"><span> ❓ 主題问答</span></a></li><li><a class="site-page child" href="/posts/4073eda/"><span> ⚡️ 进阶教程</span></a></li><li><a class="site-page child" href="/posts/198a4240/"><span> ✨ 更新日志</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-language"></i><span> 语言</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/en/"><i class="fa-fw fas fa-e"></i><span> English</span></a></li><li><a class="site-page child" href="/"><i class="fa-fw fas fa-c"></i><span> 中文</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">阿里云服务器宝塔面板配置指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-compass"></i><span> 页面</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 图库</span></a></li><li><a class="site-page child" href="/talking/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></li><li><a class="site-page child" href="/link/"><i class="fa-fw fas fa-thumbs-up"></i><span> 示例</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book"></i><span> 文档</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/posts/21cfbf15/"><span> 🚀 快速开始</span></a></li><li><a class="site-page child" href="/posts/dc584b87/"><span> 📑 主题页面</span></a></li><li><a class="site-page child" href="/posts/4aa8abbe/"><span> 🛠 主題配置</span></a></li><li><a class="site-page child" href="/posts/ceeb73f/"><span> ⚔️ 标签外挂</span></a></li><li><a class="site-page child" href="/posts/98d20436/"><span> ❓ 主題问答</span></a></li><li><a class="site-page child" href="/posts/4073eda/"><span> ⚡️ 进阶教程</span></a></li><li><a class="site-page child" href="/posts/198a4240/"><span> ✨ 更新日志</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw fas fa-comment-dots"></i><span> 留言板</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-language"></i><span> 语言</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/en/"><i class="fa-fw fas fa-e"></i><span> English</span></a></li><li><a class="site-page child" href="/"><i class="fa-fw fas fa-c"></i><span> 中文</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">阿里云服务器宝塔面板配置指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-09T23:19:37.000Z" title="发表于 2026-12-09 23:19:37">2026-12-09</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-09T23:19:37.000Z" title="更新于 2026-12-09 23:19:37">2026-12-09</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/DevOps/">DevOps</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>刚开通一台阿里云服务器，可以先用宝塔面板把站点管理、文件上传和 HTTPS 配置串起来。本文以一台带公网 IPv4 的全新 Linux ECS 为例，用 Nginx 部署静态网站。轻量应用服务器也可以参考，端口规则统一在实例的「防火墙」里配置。</p>
+<span id="more"></span>
+
+<h2 id="确认系统并连接服务器"><a href="#确认系统并连接服务器" class="headerlink" title="确认系统并连接服务器"></a>确认系统并连接服务器</h2><p>在阿里云控制台打开实例详情，记下公网 IPv4 地址和登录账号。ECS 可以从实例的「远程连接」进入 Workbench。登录后，在服务器的 Linux 终端里执行以下命令查看系统，再去宝塔下载页核对镜像是否在支持列表中。安装需要 <code>root</code> 权限，使用普通管理用户登录时，可以用 <code>sudo -i</code> 切换。安装示例适用于尚未部署网站、也未安装 Nginx、Apache 或数据库等建站组件的系统。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://www.bt.cn/new/down">宝塔面板下载与系统兼容说明</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> /etc/os-release</span><br></pre></td></tr></table></figure>
+
+<p>如果购买时选的是预装宝塔的镜像，直接按镜像说明获取登录信息。通过 ECS 扩展程序安装的实例，可以在扩展程序的「已安装」列表查看登录信息。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/ecs/user-guide/installation-of-pagoda-panel">阿里云 ECS 部署宝塔面板</a></p>
+<h2 id="安装宝塔-Linux-面板"><a href="#安装宝塔-Linux-面板" class="headerlink" title="安装宝塔 Linux 面板"></a>安装宝塔 Linux 面板</h2><p>在远程 Linux 终端中以 <code>root</code> 权限执行安装命令。下面用 <code>curl</code> 下载正式版脚本，下载成功后才执行。如果系统没有 <code>curl</code>，可以从官方文档复制带 <code>wget</code> 的通用命令。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/getting-started/quick-installation-of-bt-panel">宝塔面板快速安装</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -fSL https://download.bt.cn/install/install_panel.sh -o install_panel.sh &amp;&amp;</span><br><span class="line">  bash install_panel.sh docscenter</span><br></pre></td></tr></table></figure>
+
+<p>如果安装程序询问是否安装到 <code>/www</code>，确认后等待完成。终端会显示外网面板地址以及初始账号和密码，把这些信息保存在密码管理器中。</p>
+<p>如果关闭了终端，可以重新用 SSH 登录并执行 <code>bt default</code> 查看面板地址。该命令可能同时显示初始凭据，分享截图或排错日志前记得遮盖。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/ecs/user-guide/deploy-the-web-environment">阿里云 ECS 安装与登录说明</a></p>
+<h2 id="放行面板端口并登录"><a href="#放行面板端口并登录" class="headerlink" title="放行面板端口并登录"></a>放行面板端口并登录</h2><p>在 ECS 实例详情打开「安全组」，选中实例使用的安全组，在「入方向」添加允许规则。轻量应用服务器在实例详情的「防火墙」添加对应规则。面板端口以安装输出为准，下面的规则使用 TCP 协议。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/ecs/user-guide/security-group-rules">阿里云安全组规则</a> · <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/simple-application-server/user-guide/manage-the-firewall-of-a-server">轻量应用服务器防火墙</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>目标端口</th>
+<th>建议来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>宝塔管理面板</td>
+<td>安装输出中的面板端口</td>
+<td>管理电脑的公网 IPv4，写成 <code>IP/32</code></td>
+</tr>
+<tr>
+<td>公网 SSH（按需）</td>
+<td>默认 <code>22</code>，以实例实际配置为准</td>
+<td>管理电脑的公网 IPv4，写成 <code>IP/32</code></td>
+</tr>
+<tr>
+<td>对外提供网站</td>
+<td><code>80</code>（HTTP）、<code>443</code>（HTTPS）</td>
+<td><code>0.0.0.0/0</code>，允许公网 IPv4 访客</td>
+</tr>
+</tbody></table>
+<p>例如，管理电脑的公网 IPv4 为 <code>198.51.100.20</code> 时，来源填 <code>198.51.100.20/32</code>。检查是否已有更宽泛的同端口放行规则。调整 SSH 规则时，保留当前会话，并另开一个会话验证能登录。若系统内还启用了防火墙，也要检查对应端口和来源是否获准。</p>
+<p>在浏览器粘贴安装输出中的完整外网地址，保留协议、端口和末尾的安全入口路径。首次登录后，在面板「设置」中更换初始密码，按需在「安全设置」中开启动态口令认证。面板如果用了自签证书，按官方说明核对证书，或为管理域名配置受信任的证书。以后需要改面板端口时，先放行新端口，用完整的新地址验证登录后再移除旧规则。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/user-guide/config/safe/dynamic-pass-auth/">动态口令认证</a> · <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/user-guide/config/common/panel-ssl/">面板 SSL</a></p>
+<h2 id="用-Nginx-部署静态网站"><a href="#用-Nginx-部署静态网站" class="headerlink" title="用 Nginx 部署静态网站"></a>用 Nginx 部署静态网站</h2><ol>
+<li>在宝塔的「软件商店 → 运行环境」安装 Nginx。静态网站只需 Web 服务器，PHP 和 MySQL 可等实际应用需要时再安装。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/getting-started/install-basic-environment">安装基础环境</a></li>
+<li>在「网站 → HTML 项目 → 添加项目」填写自己的域名并确认根目录。以 <code>blog.example.com</code> 为例，根目录可以是 <code>/www/wwwroot/blog.example.com</code>。用面板的「文件」把静态文件上传到根目录，使 <code>index.html</code> 位于根目录下。部署 Hexo 博客时，上传本地构建生成的 <code>public/</code> 目录里的内容。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/user-guide/site/html/">宝塔 HTML 静态项目</a></li>
+<li>在域名的 DNS 服务商控制台新增 <code>A</code> 记录，把 <code>blog</code> 指向 ECS 的公网 IPv4。使用中国内地服务器对外提供网站服务时，先完成所需的 ICP 备案或接入手续。解析生效、<code>80/TCP</code> 放行后，在浏览器用自己的域名检查首页。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/ecs/user-guide/build-a-website/">阿里云搭建网站指南</a></li>
+</ol>
+<h2 id="给网站启用-HTTPS"><a href="#给网站启用-HTTPS" class="headerlink" title="给网站启用 HTTPS"></a>给网站启用 HTTPS</h2><p>在「网站」中点开目标站点的设置，进入「SSL」申请 Let’s Encrypt 证书。若选择文件验证，申请证书的域名应指向实际提供验证文件的站点，且验证服务需要从公网访问该域名的 <code>80/TCP</code>。证书签发并启用后，确认 <code>443/TCP</code> 已放行，用域名访问 HTTPS。确认浏览器信任证书、首页和静态资源均能加载后，再开启「强制 HTTPS」并检查 HTTP 跳转。站点证书在该网站的设置中管理，面板登录页证书在面板设置中管理。 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://docs.bt.cn/user-guide/site/php/site-config/ssl">宝塔站点 SSL 配置</a> · <a target="_blank" rel="noopener external nofollow noreferrer" href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt 验证方式</a></p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>面板连接超时</td>
+<td>检查安全组或轻量应用服务器防火墙的目标端口，确认管理电脑的公网 IP 没有变化。再确认系统防火墙规则，并在 SSH 中用 <code>bt status</code> 查看面板状态。</td>
+</tr>
+<tr>
+<td>面板返回 404</td>
+<td>用 <code>bt default</code> 核对当前协议、端口和安全入口路径。只输入 IP 和端口可能打不开登录页。</td>
+</tr>
+<tr>
+<td>网站显示默认页面或 404</td>
+<td>用域名访问，检查站点绑定与 DNS 记录，再确认 <code>index.html</code> 已上传到对应站点根目录。</td>
+</tr>
+<tr>
+<td>被提示证书与域名不匹配</td>
+<td>确认浏览器访问的是证书包含的域名，并检查证书是否部署到了当前站点。</td>
+</tr>
+</tbody></table>
+<p>宝塔管理命令及面板登录排查可参阅 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://help.aliyun.com/zh/ecs/user-guide/installation-of-pagoda-panel">阿里云 ECS 宝塔面板常见问题</a>。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://zrongqing.github.io">ZhangRongqing</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://zrongqing.github.io/posts/a5ce8927/">https://zrongqing.github.io/posts/a5ce8927/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://zrongqing.github.io" target="_blank">Hexo</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%98%BF%E9%87%8C%E4%BA%91/">阿里云</a><a class="post-meta__tags" href="/tags/%E5%AE%9D%E5%A1%94%E9%9D%A2%E6%9D%BF/">宝塔面板</a><a class="post-meta__tags" href="/tags/Linux/">Linux</a><a class="post-meta__tags" href="/tags/Nginx/">Nginx</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/a90e3961/" title="Windows 上的 Clash Verge Rev 使用指南：代理主机、PAC、系统代理守卫与 TUN"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Windows 上的 Clash Verge Rev 使用指南：代理主机、PAC、系统代理守卫与 TUN</div></div><div class="info-2"><div class="info-item-1">开了系统代理，Edge 可以访问，Git 却一直超时。把模式切到「全局」也没用。还有一种情况更奇怪：在 Windows 里刚关掉代理，过一会儿它又自己打开了。 这两个现象要分开看。前者先查 Git 有没有把请求交给 Clash，后者先查 谁在改 Windows 的代理设置。下面以 Windows 10&#x2F;11 上的 Clash Verge Rev 2.6.0 为例，逐项说明怎么选、改完去哪儿验证。   第一次使用，先让浏览器跑通Clash Verge Rev 是图形客户端，负责管理订阅、切换策略组、修改系统代理。随客户端运行的 Mihomo 内核负责监听端口、解析域名和转发连接。安装客户端后，还需要自己的配置和可用的代理服务。本文说的 Verge 指 Rev 分支，旧版 Clash Verge 的界面可能不同。  从 Rev 官方发布页 下载匹配 Windows 架构的安装包。已有客户端可以先在设置中核对版本。 在「订阅」导入可信的订阅链接或本地 YAML，选中该配置。导入后到「代理」看能否展开策略组。如果列表为空，先看配置加载日志。订阅链接通常带有访问凭据，别放进截图。...</div></div></div></a><a class="pagination-related" href="/posts/2db0e3b5/" title="互联网是如何工作的：How Does the Internet Work 中文译解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">互联网是如何工作的：How Does the Internet Work 中文译解</div></div><div class="info-2"><div class="info-item-1">在浏览器中输入一个网址，为什么就能看到远方服务器上的网页？一段文字又是怎样穿过网络，到达另一台计算机的？理解这些问题，可以从 IP 地址、协议栈、路由器和 DNS 开始。 本文根据 Rus Shuler 的 How Does the Internet Work? 翻译整理，沿着原文从基础设施到应用协议的顺序，说明互联网各部分怎样协同工作。  原文与译注说明：原文署名 Rus Shuler，写于 1998 年，2002 年更新，页面标注 © 2002 Rus Shuler &#x2F; Pomeroy IT Solutions，保留所有权利。英文正文和九张示意图的权利归原权利人所有。本文以用户提供的本地 HTML 为翻译依据；该文件记录的来源是 斯坦福课程存档。为适合博客阅读，调整了段落、表格和小标题；对历史操作与技术问题的补充均标为“译注”，文末资源区保留原文书目并另列核对资料。    一、引言互联网究竟是怎样工作的？这是一个好问题。随着互联网迅速发展，电视、广播和杂志中到处都能见到各种网址。互联网已经成为生活的重要组成部分；要更有效地使用它，我们需要理解它的基本原理。 这篇文章...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ZhangRongqing</div><div class="author-info-description">这是一个博客</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">16</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener external nofollow noreferrer" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AE%E8%AE%A4%E7%B3%BB%E7%BB%9F%E5%B9%B6%E8%BF%9E%E6%8E%A5%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-number">1.</span> <span class="toc-text">确认系统并连接服务器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%AE%9D%E5%A1%94-Linux-%E9%9D%A2%E6%9D%BF"><span class="toc-number">2.</span> <span class="toc-text">安装宝塔 Linux 面板</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%BE%E8%A1%8C%E9%9D%A2%E6%9D%BF%E7%AB%AF%E5%8F%A3%E5%B9%B6%E7%99%BB%E5%BD%95"><span class="toc-number">3.</span> <span class="toc-text">放行面板端口并登录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8-Nginx-%E9%83%A8%E7%BD%B2%E9%9D%99%E6%80%81%E7%BD%91%E7%AB%99"><span class="toc-number">4.</span> <span class="toc-text">用 Nginx 部署静态网站</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%99%E7%BD%91%E7%AB%99%E5%90%AF%E7%94%A8-HTTPS"><span class="toc-number">5.</span> <span class="toc-text">给网站启用 HTTPS</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">6.</span> <span class="toc-text">常见问题</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/a90e3961/" title="Windows 上的 Clash Verge Rev 使用指南：代理主机、PAC、系统代理守卫与 TUN">Windows 上的 Clash Verge Rev 使用指南：代理主机、PAC、系统代理守卫与 TUN</a><time datetime="2026-12-27T11:19:10.000Z" title="发表于 2026-12-27 11:19:10">2026-12-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/a5ce8927/" title="阿里云服务器宝塔面板配置指南">阿里云服务器宝塔面板配置指南</a><time datetime="2026-12-09T23:19:37.000Z" title="发表于 2026-12-09 23:19:37">2026-12-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/2db0e3b5/" title="互联网是如何工作的：How Does the Internet Work 中文译解">互联网是如何工作的：How Does the Internet Work 中文译解</a><time datetime="2026-10-27T14:36:50.000Z" title="发表于 2026-10-27 14:36:50">2026-10-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/3c2abc20/" title="Codex 模式怎么选：工作模式、运行环境、模型与推理强度指南">Codex 模式怎么选：工作模式、运行环境、模型与推理强度指南</a><time datetime="2026-09-10T22:15:20.000Z" title="发表于 2026-09-10 22:15:20">2026-09-10</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/1aa774e3/" title="CC Switch 使用教程：在 Codex、DeepSeek 与 ChatGPT 之间快速切换">CC Switch 使用教程：在 Codex、DeepSeek 与 ChatGPT 之间快速切换</a><time datetime="2026-08-26T23:55:29.000Z" title="发表于 2026-08-26 23:55:29">2026-08-26</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;2025 - 2026 By ZhangRongqing</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener external nofollow noreferrer" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener external nofollow noreferrer" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.4.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">簡</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
